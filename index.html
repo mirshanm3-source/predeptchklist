@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cochin Pre-Departure Checklist</title>
+<meta name="claude:search" content="A read-only pre-departure status board for a group flight to Cochin. It shows a countdown to departure, two deadlines (Air Suvidha health form, India e-Arrival Card) and which families have finished each one. It is a snapshot that the organiser refreshes. Minimal, calm, light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: one calm column. Countdown, three deadline lines, overall progress, then a quiet list of families with three dots each. */
+:root{--bg:#f3f6f8;--card:#ffffff;--ink:#14232e;--mute:#5d6f7c;--line:#dde5ea;--accent:#1f5f8b;--ok:#0f7a52;--warn:#9a5a00;--bad:#b3261e;--dot:#cfd9df;
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171d;--card:#162630;--ink:#e6eef3;--mute:#98abb8;--line:#273945;--accent:#7bb6e3;--ok:#47c795;--warn:#eeaa4a;--bad:#ff8c82;--dot:#2c4150;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171d;--card:#162630;--ink:#e6eef3;--mute:#98abb8;--line:#273945;--accent:#7bb6e3;--ok:#47c795;--warn:#eeaa4a;--bad:#ff8c82;--dot:#2c4150;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding:max(20px,env(safe-area-inset-top)) 18px max(32px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:.02em;text-wrap:balance;margin:0}
+h1{font-size:2rem;line-height:1.1}
+h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:500}
+.sub{color:var(--mute);margin:6px 0 0;font-size:.95rem}
+.tab{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<style>
+.hero{display:flex;flex-direction:column;gap:4px}
+.cd{font-family:var(--display);font-size:clamp(2rem,10vw,3.2rem);line-height:1;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:14px}
+.cdl{color:var(--mute);font-size:.9rem}
+.live{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:.85rem;margin-top:10px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.live.on i{background:var(--ok)}
+</style>
+<header class="hero">
+<h1>Cochin pre-departure</h1>
+<p class="sub">Friday 11 December · depart 13:00 Maldives · arrive 15:00 Cochin</p>
+<div class="cd" id="dep">…</div>
+<div class="cdl">until departure</div>
+<div class="live" id="live"><i></i><span id="status"></span></div>
+</header>
+
+<style>
+.ov{display:flex;flex-direction:column;gap:12px}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-family:var(--display);font-size:2.6rem;font-weight:500;line-height:1}
+.big span{color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--dot);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s ease}
+.dl{display:flex;flex-direction:column}
+.dl>div{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:13px 0;border-top:1px solid var(--line)}
+.dl>div:last-child{border-bottom:1px solid var(--line)}
+.dl b{font-weight:600}
+.dl .t{font-family:var(--display);font-size:1.15rem;font-variant-numeric:tabular-nums;text-align:right}
+.dl .m{color:var(--mute);font-size:.88rem}
+.dl .n{color:var(--mute);font-size:.88rem;text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+</style>
+<section class="ov" aria-labelledby="h-ov">
+<h2 id="h-ov">Progress</h2>
+<div class="big"><b id="ovn">0</b><span id="ovl">of 0 families ready</span></div>
+<div class="bar" role="img" aria-label="Share of families ready"><i id="ovb"></i></div>
+<div class="dl">
+<div><div><b>Air Suvidha health form</b><div class="m" id="m0">Every traveller, children included</div></div><div><div class="t" id="k0"></div><div class="n" id="c0"></div></div></div>
+<div><div><b>India e-Arrival Card</b><div class="m" id="m1">Before departure, Fri 11 Dec 13:00</div></div><div><div class="t" id="k1"></div><div class="n" id="c1"></div></div></div>
+</div>
+</section>
+
+<style>
+.fl{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);min-height:52px}
+.row:last-child{border-bottom:1px solid var(--line)}
+.nm{font-weight:500;overflow-wrap:anywhere}
+.nm .ck{color:var(--ok);margin-left:6px}
+.chips{display:flex;gap:6px;flex-shrink:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mute);padding:3px 9px 3px 7px;border:1px solid var(--line);border-radius:999px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.chip.on{color:var(--ink);border-color:transparent;background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.chip.on i{background:var(--ok)}
+.hint{color:var(--mute);font-size:.88rem;margin:8px 0 0}
+.row.ed{flex-direction:column;align-items:stretch;gap:2px}
+.row.ed label{display:flex;gap:12px;align-items:center;min-height:44px}
+.row.ed input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok)}
+.edit-only{display:none}
+body.canedit .edit-only{display:block}
+button,input[type=text]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+button{cursor:pointer}button.p{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.add{display:flex;gap:8px;margin-top:14px}.add input{flex:1;min-width:0}
+</style>
+<section aria-labelledby="h-fam">
+<h2 id="h-fam" style="margin-bottom:6px">Families</h2>
+<div class="fl" id="list"></div>
+<p class="hint" id="empty" hidden>No families listed yet.</p>
+</section>
+
+<style>.lk{display:flex;flex-direction:column;gap:8px;font-size:.92rem}.lk a{color:var(--accent)}</style>
+<section aria-labelledby="h-lk"><h2 id="h-lk" style="margin-bottom:8px">Links</h2>
+<div class="lk"><a href="https://airsuvidha.civilaviation.gov.in">Air Suvidha health form (free)</a><a href="https://indianvisaonline.gov.in/earrival">India e-Arrival Card (free)</a></div>
+</section>
+</div>
+
+<script>
+const H=36e5,T=s=>Date.parse(s),dep=T("2026-12-11T13:00:00+05:00"),arr=T("2026-12-11T15:00:00+05:30");
+const items=[{k:"suv",n:"Air Suvidha",ab:"AS",open:arr-72*H,due:dep},{k:"card",n:"Arrival card",ab:"eAC",open:arr-72*H,due:dep}];
+const $=i=>document.getElementById(i);
+const f=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),p=n=>String(n).padStart(2,"0");return (d?d+"d ":"")+p(Math.floor(s%86400/3600))+"h "+p(Math.floor(s%3600/60))+"m "+p(s%60)+"s"};
+let rows=[],db=null,canEdit=false,preview=false;
+const full=r=>items.every(x=>r[x.k]);
+function tick(){const n=Date.now();$("dep").textContent=n<dep?f(dep-n):"Departed";
+items.forEach((x,i)=>{const e=$("k"+i),c=$("c"+i);let v,l,k;
+if(n<x.open){v=f(x.open-n);l="until it opens";k="warn"}else if(n<x.due){v=f(x.due-n);l="left";k=x.due-n<12*H?"warn":"ok"}else{v="Passed";l="do it now if not done";k="bad"}
+e.textContent=v;e.className="t "+k;c.textContent=l;
+const done=rows.filter(r=>r[x.k]).length;c.textContent=l+(rows.length?" · "+done+"/"+rows.length+" done":"")})}
+function chips(r){const w=document.createElement("div");w.className="chips";items.forEach(x=>{const s=document.createElement("span");s.className="chip"+(r[x.k]?" on":"");s.title=x.n+(r[x.k]?" done":" not done");const d=document.createElement("i");s.append(d,x.ab);w.append(s)});return w}
+function render(){const L=$("list");L.textContent="";const editing=canEdit&&!preview;
+const ready=rows.filter(full).length;$("ovn").textContent=ready;$("ovl").textContent="of "+rows.length+" "+(rows.length===1?"family":"families")+" ready";$("ovb").style.width=(rows.length?Math.round(ready/rows.length*100):0)+"%";
+$("empty").hidden=rows.length>0;
+const list=editing?rows:rows.slice().sort((a,b)=>(full(a)-full(b))||String(a.name).localeCompare(String(b.name)));
+list.forEach(r=>{const row=document.createElement("div");row.className="row"+(editing?" ed":"");const nm=document.createElement("span");nm.className="nm";nm.textContent=r.name;if(full(r)){const c=document.createElement("span");c.className="ck";c.textContent="✓";c.setAttribute("aria-label","all done");nm.append(c)}
+if(!editing){row.append(nm,chips(r));L.append(row);return}
+const b=document.createElement("b");b.append(nm);row.append(b);
+items.forEach(x=>{const l=document.createElement("label");const i=document.createElement("input");i.type="checkbox";i.checked=!!r[x.k];
+i.onchange=async()=>{i.disabled=true;try{await db.doc("families/"+r.id).update({[x.k]:i.checked})}catch(e){i.checked=!i.checked;$("status").textContent="Not saved. Your access may be view only."}i.disabled=false};
+l.append(i,x.n);row.append(l)});
+const d=document.createElement("button");d.type="button";d.textContent="Remove";d.onclick=async()=>{if(d.textContent!=="Tap again to remove"){d.textContent="Tap again to remove";return}try{await db.doc("families/"+r.id).delete()}catch(e){$("status").textContent="Could not remove."}};row.append(d);L.append(row)});
+tick()}
+function applyMode(){document.body.classList.toggle("canedit",canEdit&&!preview);$("mode").textContent=preview?"Back to editing":"Preview parent view";render()}
+tick();setInterval(tick,1000);
+/* ---- Setup: paste the published Google Sheet CSV link between the quotes ---- */
+const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vTzMe9-ibYw_qv_NwDCooWDdEqRxzBE4FH8LcRSSKj_98Lj4G1YVAAS1bW36EkKb52HvegWGOuCKvfH/pub?output=csv";
+const REFRESH_MS=30000;
+const yes=v=>/^(y|yes|x|1|true|done|✓|✔|✅)$/i.test(String(v||"").trim());
+function parseCSV(t){const out=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";out.push(r);r=[]}else c+=ch}
+if(c!==""||r.length){r.push(c);out.push(r)}return out}
+function fromCSV(t){const g=parseCSV(t).filter(r=>r.some(x=>x.trim()));if(g.length<2)return[];
+const h=g[0].map(x=>x.trim().toLowerCase());const ix=k=>h.findIndex(x=>x.includes(k));
+const a=ix("suvidha"),b=ix("arrival");return g.slice(1).filter(r=>(r[0]||"").trim()).map((r,n)=>({id:"r"+n,name:r[0].trim(),suv:yes(r[a]),card:yes(r[b])}))}
+async function load(){
+if(!CSV_URL){$("status").textContent="Not connected yet. Paste the sheet link into CSV_URL.";return}
+try{const res=await fetch(CSV_URL+(CSV_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;
+rows=fromCSV(await res.text());$("live").classList.add("on");$("status").textContent="Live · updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});render()}
+catch(e){$("live").classList.remove("on");$("status").textContent="Could not reach the list. Showing the last update."}}
+load();setInterval(load,REFRESH_MS);
+</script></body></html>
